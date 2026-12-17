@@ -1,10 +1,9 @@
 
 import sys
 
-from src.robot_simulator.table import Table
-from src.robot_simulator.robot import Robot
-from src.robot_simulator.simulator import Simulator
-
+from .table import Table
+from .robot import Robot
+from .simulator import Simulator
 
 def display_help():
     """Display available simulator commands."""
