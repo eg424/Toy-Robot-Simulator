@@ -20,7 +20,7 @@
 # Input can be from a file or from standard input.
 # Provide test data to exercise the application.
 
-import table
+from . import table
 
 class Robot:
     
@@ -101,41 +101,3 @@ class Robot:
         self.direction = self.DIRECTIONS[new_ix]
         
         return f"Robot turned right. Now facing {self.direction}."
-            
-            
-if __name__ == "__main__":
-    robot = Robot() 
-    #robot.place(0, 0, "NORTH")
-    #robot.report()
-    #robot.move()
-    
-    # TEST 1: Turn left from NORTH
-    print("\nTEST 1: LEFT")
-    print(robot.place(0, 0, "NORTH"))
-    print(robot.turn_left())
-    robot.report()
-
-    # TEST 2: Turn right from NORTH
-    print("\nTEST 2: RIGHT")
-    print(robot.place(0, 0, "NORTH"))
-    print(robot.turn_right())
-    robot.report()
-
-    # TEST 3: Complete rotation right
-    print("\nTEST 3: FOUR RIGHT TURNS")
-    print(robot.place(0, 0, "NORTH"))
-    for _ in range(4):
-        print(robot.turn_right())
-    robot.report()
-
-    # TEST 4: Complete rotation left
-    print("\nTEST 4: FOUR LEFT TURNS")
-    print(robot.place(0, 0, "NORTH"))
-    for _ in range(4):
-        print(robot.turn_left())
-    robot.report()
-
-    # TEST 5: Turn left before placement
-    print("\nTEST 5: TURN BEFORE PLACEMENT")
-    new_robot = Robot()
-    print(new_robot.turn_left())
