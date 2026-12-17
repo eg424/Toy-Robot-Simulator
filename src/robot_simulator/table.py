@@ -1,3 +1,4 @@
+
 class Table:
     # Initialise variables
     def __init__(self, width=5, height=5):

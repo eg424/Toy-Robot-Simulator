@@ -1,42 +1,17 @@
-# Objective: Create an application in Python that will take in commands and output an end state.
-
-# Simulation of a toy robot moving on square tabletop
-# Table: 5 x 5 units
-# No obstructions on surface
-# Free to roam around the surface of the table, but must not fall off.
-# Any movement that would result in the robot falling from the table must be prevented, however further valid movement commands must still be allowed.
-
-# The robot can receive the following commands:
-# PLACE X,Y,F - Places the robot on the table at position (X,Y) facing direction F (NORTH, EAST, SOUTH, or WEST).
-# MOVE - Moves the robot one unit forward in the direction it is currently facing.
-# LEFT - Rotates the robot 90 degrees to the left without changing its position.
-# RIGHT - Rotates the robot 90 degrees to the right without changing its position.
-# REPORT - Announces the X,Y and F of the robot. This can be in any form, but standard output is sufficient.
-
-# The origin (0,0) is the SOUTH WEST corner of the table.
-# The first valid command to the robot is a PLACE command, after that, any sequence of commands may be issued, in any order, including another PLACE command.
-# The application should discard all commands in the sequence until a valid PLACE command has been executed.
-# A robot that is not on the table should ignore the MOVE, LEFT, RIGHT and REPORT commands.
-# Input can be from a file or from standard input.
-# Provide test data to exercise the application.
-
-from . import table
 
 class Robot:
     
     DIRECTIONS = ['NORTH', 'EAST', 'SOUTH', 'WEST']
     
-    # Initialise variables
-    def __init__(self):
+    def __init__(self, table):
         self.x = None
         self.y = None
         self.direction = None
-        self.table = table.Table()
+        self.table = table
         self.is_placed = False
     
-    # Place X,Y,F    
     def place(self, x, y, F):
-        
+
         if self.table.is_valid_position(x, y) and F in self.DIRECTIONS:
             self.x = x
             self.y = y
@@ -47,15 +22,7 @@ class Robot:
         
         else:
             return "Invalid position. Robot not placed on the table."
-            
-    # Report X,Y,F    
-    def report(self):
-        if self.x is not None and self.y is not None and self.direction is not None:
-            print(f"{self.x},{self.y},{self.direction}")
-        else:
-            print("Robot is not placed on the table.")
-            
-    # Move
+                  
     def move(self):
         if not self.is_placed:
             return "Robot is not placed on the table."
@@ -77,8 +44,7 @@ class Robot:
             return f"Robot moved to ({self.x}, {self.y}) facing {self.direction}."
         else:
             return "Move ignored to prevent falling off the table."
-            
-    # Left (90 deg)
+                   
     def turn_left(self):
         if not self.is_placed:
             return "Robot is not placed on the table."
@@ -90,7 +56,6 @@ class Robot:
         
         return f"Robot turned left. Now facing {self.direction}."    
     
-    # Right
     def turn_right(self):
         if not self.is_placed:
             return "Robot is not placed on the table."
@@ -101,3 +66,9 @@ class Robot:
         self.direction = self.DIRECTIONS[new_ix]
         
         return f"Robot turned right. Now facing {self.direction}."
+    
+    def report(self):    
+        if self.x is not None and self.y is not None and self.direction is not None:
+            print(f"{self.x},{self.y},{self.direction}")
+        else:
+            print("Robot is not placed on the table.")

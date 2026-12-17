@@ -32,3 +32,5 @@ dist/
 .env
 .env.*
 !.env.example
+src/robot_simulator/__pycache__/table.cpython-313.pyc
+src/robot_simulator/__pycache__/table.cpython-313.pyc
