@@ -19,3 +19,38 @@
 # A robot that is not on the table should ignore the MOVE, LEFT, RIGHT and REPORT commands.
 # Input can be from a file or from standard input.
 # Provide test data to exercise the application.
+
+import table
+
+class Robot:
+    # Initialise variables
+    def __init__(self):
+        self.x = None
+        self.y = None
+        self.direction = None
+        self.table = table.Table()
+    
+    # Place X,Y,F    
+    def place(self, x, y, F):
+        if self.table.is_valid_position(x, y):
+            self.x = x
+            self.y = y
+            self.direction = F
+            print(f"Robot placed at ({self.x}, {self.y}) facing {self.direction}.")
+        else:
+            print("Invalid position. Robot not placed on the table.")
+            self.x = None
+            self.y = None
+            self.direction = None
+            
+    # Report X,Y,F    
+    def report(self):
+        if self.x is not None and self.y is not None and self.direction is not None:
+            print(f"{self.x},{self.y},{self.direction}")
+        else:
+            print("Robot is not placed on the table.")
+        
+# if __name__ == "__main__":
+#     robot = Robot() 
+#     robot.place(0, 0, "NORTH")
+#     robot.report()
