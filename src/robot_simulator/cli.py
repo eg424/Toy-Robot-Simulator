@@ -1,9 +1,9 @@
 
 import sys
 
-from .table import Table
-from .robot import Robot
-from .simulator import Simulator
+from src.robot_simulator.table import Table
+from src.robot_simulator.robot import Robot
+from src.robot_simulator.simulator import Simulator
 
 
 def display_help():
@@ -84,7 +84,6 @@ def main():
 
     print("\n" + "=" * 45)
     print("          TOY ROBOT SIMULATOR")
-    print("       CELLULAR ORIGINS TECHNICAL TEST")
     print("=" * 45)
 
     print("\nWelcome to the Toy Robot Simulator!")

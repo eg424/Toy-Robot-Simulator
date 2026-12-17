@@ -1,5 +1,6 @@
 
 class Robot:
+    """Represents a toy robot operating on a tabletop."""
     
     DIRECTIONS = ['NORTH', 'EAST', 'SOUTH', 'WEST']
     
@@ -11,6 +12,7 @@ class Robot:
         self.is_placed = False
     
     def place(self, x, y, F):
+        """Place the robot if the position and direction are valid."""
 
         if self.table.is_valid_position(x, y) and F in self.DIRECTIONS:
             self.x = x
@@ -20,10 +22,11 @@ class Robot:
            
             return f"Robot placed at ({self.x}, {self.y}) facing {self.direction}."
         
-        else:
-            return "Invalid position. Robot not placed on the table."
+        return "Invalid position. Robot not placed on the table."
                   
     def move(self):
+        """Move the robot one unit forward."""
+        
         if not self.is_placed:
             return "Robot is not placed on the table."
         
@@ -46,17 +49,22 @@ class Robot:
             return "Move ignored to prevent falling off the table."
                    
     def turn_left(self):
+        """Rotate the robot 90 degrees anticlockwise."""
+
         if not self.is_placed:
             return "Robot is not placed on the table."
         
         # Find current index and update robot's direction
         current_ix = self.DIRECTIONS.index(self.direction)
         new_ix = (current_ix - 1) % len(self.DIRECTIONS)
+        
         self.direction = self.DIRECTIONS[new_ix]
         
         return f"Robot turned left. Now facing {self.direction}."    
     
     def turn_right(self):
+        """Rotate the robot 90 degrees clockwise."""
+        
         if not self.is_placed:
             return "Robot is not placed on the table."
         
@@ -67,8 +75,10 @@ class Robot:
         
         return f"Robot turned right. Now facing {self.direction}."
     
-    def report(self):    
-        if self.x is not None and self.y is not None and self.direction is not None:
-            print(f"{self.x},{self.y},{self.direction}")
-        else:
-            print("Robot is not placed on the table.")
+    def report(self): 
+        """Return the robot's current position and direction."""
+
+        if not self.is_placed:
+            return "Robot is not placed on the table."
+
+        return f"{self.x},{self.y},{self.direction}"

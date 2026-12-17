@@ -1,0 +1,195 @@
+import pytest
+
+from src.robot_simulator import Robot, Table, Simulator
+
+
+@pytest.fixture
+def simulator():
+    robot = Robot(Table())
+    return Simulator(robot)
+
+
+# Commands before placement
+
+@pytest.mark.parametrize("command", [
+    "MOVE",
+    "LEFT",
+    "RIGHT",
+    "REPORT",
+])
+def test_commands_before_placement(simulator, command):
+    result = simulator.process_command(command)
+
+    assert result == "Robot is not placed on the table."
+    assert simulator.robot.is_placed is False
+
+
+def test_robot_can_be_placed_after_ignored_commands(simulator):
+    simulator.process_command("MOVE")
+    simulator.process_command("LEFT")
+
+    simulator.process_command("PLACE 2,3,NORTH")
+
+    assert simulator.robot.report() == "2,3,NORTH"
+
+
+# Individual commands
+
+def test_process_place(simulator):
+    simulator.process_command("PLACE 2,3,NORTH")
+
+    assert simulator.robot.report() == "2,3,NORTH"
+
+
+def test_process_move(simulator):
+    simulator.process_command("PLACE 2,3,NORTH")
+    simulator.process_command("MOVE")
+
+    assert simulator.robot.report() == "2,4,NORTH"
+
+
+def test_process_left(simulator):
+    simulator.process_command("PLACE 2,3,NORTH")
+    simulator.process_command("LEFT")
+
+    assert simulator.robot.report() == "2,3,WEST"
+
+
+def test_process_right(simulator):
+    simulator.process_command("PLACE 2,3,NORTH")
+    simulator.process_command("RIGHT")
+
+    assert simulator.robot.report() == "2,3,EAST"
+
+
+def test_process_report(simulator):
+    simulator.process_command("PLACE 2,3,NORTH")
+
+    result = simulator.process_command("REPORT")
+
+    assert result == "2,3,NORTH"
+
+
+# Invalid commands
+
+def test_empty_command(simulator):
+    assert simulator.process_command("") == "No command provided."
+
+
+def test_whitespace_command(simulator):
+    assert simulator.process_command("   ") == "No command provided."
+
+
+def test_unknown_command(simulator):
+    simulator.process_command("PLACE 2,3,NORTH")
+
+    result = simulator.process_command("JUMP")
+
+    assert result == "Unknown command."
+
+
+@pytest.mark.parametrize("command", [
+    "PLACE",
+    "PLACE 2,3",
+    "PLACE 2,3,NORTH,EXTRA",
+    "PLACE A,3,NORTH",
+    "PLACE 2,B,NORTH",
+    "PLACE -1,2,NORTH",
+    "PLACE 5,2,NORTH",
+    "PLACE 2,3,INVALID",
+])
+def test_invalid_place_commands(simulator, command):
+    simulator.process_command(command)
+
+    assert simulator.robot.is_placed is False
+
+
+def test_invalid_place_preserves_existing_robot(simulator):
+    simulator.process_command("PLACE 2,3,NORTH")
+    simulator.process_command("PLACE A,3,NORTH")
+
+    assert simulator.robot.report() == "2,3,NORTH"
+
+
+def test_multiple_valid_place_commands(simulator):
+    simulator.process_command("PLACE 0,0,NORTH")
+    simulator.process_command("PLACE 4,4,SOUTH")
+
+    assert simulator.robot.report() == "4,4,SOUTH"
+
+
+# Complete sequences
+
+@pytest.mark.parametrize("commands, expected", [
+    (
+        [
+            "PLACE 0,0,NORTH",
+            "MOVE",
+            "MOVE",
+            "RIGHT",
+            "MOVE",
+            "REPORT",
+        ],
+        "1,2,EAST",
+    ),
+    (
+        [
+            "PLACE 1,2,EAST",
+            "MOVE",
+            "MOVE",
+            "LEFT",
+            "MOVE",
+            "REPORT",
+        ],
+        "3,3,NORTH",
+    ),
+    (
+        [
+            "PLACE 0,0,SOUTH",
+            "MOVE",
+            "LEFT",
+            "MOVE",
+            "RIGHT",
+            "MOVE",
+            "REPORT",
+        ],
+        "1,0,SOUTH",
+    ),
+    (
+        [
+            "PLACE 4,4,NORTH",
+            "MOVE",
+            "LEFT",
+            "MOVE",
+            "MOVE",
+            "RIGHT",
+            "MOVE",
+            "REPORT",
+        ],
+        "2,4,NORTH",
+    ),
+])
+def test_complete_command_sequences(
+    simulator, commands, expected
+):
+    for command in commands:
+        simulator.process_command(command)
+
+    assert simulator.robot.report() == expected
+
+
+def test_case_insensitive_commands(simulator):
+    simulator.process_command("place 2,3,north")
+    simulator.process_command("move")
+
+    assert simulator.robot.report() == "2,4,NORTH"
+
+
+def test_custom_table_dimensions():
+    table = Table(width=10, height=10)
+    robot = Robot(table)
+    simulator = Simulator(robot)
+
+    simulator.process_command("PLACE 9,9,NORTH")
+
+    assert robot.report() == "9,9,NORTH"

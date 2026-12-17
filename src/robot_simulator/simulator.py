@@ -1,15 +1,19 @@
 
 class Simulator:
+    """Processes commands and controls the robot simulator."""
+
     def __init__(self, robot):
         self.robot = robot
 
     def process_command(self, command):
+        """Validate and execute a simulator command."""
+        
         parts = command.split()
 
         if not parts:
             return "No command provided."
 
-        action = parts[0]
+        action = parts[0].upper()
 
         # Ignore all commands except PLACE until the robot is placed.
         if not self.robot.is_placed and action != "PLACE":
