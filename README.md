@@ -82,7 +82,7 @@ The simulator supports interactive input and command files.
 Run the application:
 
 ```bash
-python -m src.robot_simulator.cli
+python -m robot_simulator.cli
 ```
 
 Enter commands directly into the terminal.
@@ -116,7 +116,7 @@ REPORT
 Run the simulator:
 
 ```bash
-python -m src.robot_simulator.cli examples/example_a.txt
+python -m robot_simulator.cli examples/example_a.txt
 ```
 
 ### Standard Input
@@ -124,7 +124,7 @@ python -m src.robot_simulator.cli examples/example_a.txt
 The simulator also supports redirected standard input:
 
 ```bash
-python -m src.robot_simulator.cli < examples/example_a.txt
+python -m robot_simulator.cli < examples/example_a.txt
 ```
 
 ## Example
