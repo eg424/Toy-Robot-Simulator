@@ -26,7 +26,6 @@ class Simulator:
 
             position = parts[1].split(',')
 
-            # Keep split because avoids accessing parts[1] if it doesn't exist
             if len(position) != 3:
                 return "Invalid PLACE command format. Use PLACE X,Y,F."
 

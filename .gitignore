@@ -35,3 +35,5 @@ dist/
 src/robot_simulator/__pycache__/table.cpython-313.pyc
 src/robot_simulator/__pycache__/table.cpython-313.pyc
 src/robot_simulator/__pycache__/table.cpython-313.pyc
+*.pyc
+src/robot_simulator/__pycache__/table.cpython-313.pyc
