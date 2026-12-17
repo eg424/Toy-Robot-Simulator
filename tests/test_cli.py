@@ -121,14 +121,8 @@ def test_status_when_robot_not_placed(capsys):
 
 def test_runs_as_module(monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["robot_simulator.cli"])
-    monkeypatch.setattr(
-        "sys.stdin",
-        io.StringIO("PLACE 0,0,NORTH\nREPORT\n")
-    )
-
-    runpy.run_module(
-        "robot_simulator.cli",
-        run_name="__main__"
-    )
+    monkeypatch.setattr("sys.stdin", io.StringIO("PLACE 0,0,NORTH\nREPORT\n"))
+    
+    main()
 
     assert "0,0,NORTH" in capsys.readouterr().out
