@@ -11,13 +11,13 @@ class Robot:
         self.table = table
         self.is_placed = False
     
-    def place(self, x, y, F):
+    def place(self, x, y, direction):
         """Place the robot if the position and direction are valid."""
 
-        if self.table.is_valid_position(x, y) and F in self.DIRECTIONS:
+        if self.table.is_valid_position(x, y) and direction in self.DIRECTIONS:
             self.x = x
             self.y = y
-            self.direction = F
+            self.direction = direction
             self.is_placed = True
            
             return f"Robot placed at ({self.x}, {self.y}) facing {self.direction}."

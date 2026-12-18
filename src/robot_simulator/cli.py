@@ -37,7 +37,7 @@ def display_status(robot):
     print("  Status:    Placed on table\n")
 
 
-def execute_command(simulator, command):
+def execute_command(simulator, command, verbose=True):
     """Process and display the result of a command."""
 
     command = command.strip()
@@ -51,35 +51,37 @@ def execute_command(simulator, command):
         return False
 
     if action == "HELP":
-        display_help()
+        if verbose:
+            display_help()
         return True
 
     result = simulator.process_command(command)
+    placed = simulator.robot.is_placed
 
-    print(f"\n{result}")
+    if verbose:
+        print(f"\n{result}")
 
-    if simulator.robot.is_placed and action in (
-        "PLACE", "MOVE", "LEFT", "RIGHT"
-    ):
-        display_status(simulator.robot)
+        if placed and action in ("PLACE", "MOVE", "LEFT", "RIGHT"):
+            display_status(simulator.robot)
+
+    elif placed and action == "REPORT":
+        print(result)
 
     return True
 
 
-def run_commands(simulator, commands):
+def run_commands(simulator, commands, verbose=False):
     """Process a sequence of commands."""
 
     for command in commands:
-        if not execute_command(simulator, command):
+        if not execute_command(simulator, command, verbose):
             break
 
 
-def main():
-    """Run the toy robot simulator."""
+def run_interactive(simulator):
+    """Prompt for commands until EXIT, Ctrl+Z or Ctrl+C."""
 
-    table = Table()
-    robot = Robot(table)
-    simulator = Simulator(robot)
+    table = simulator.robot.table
 
     print("\n" + "=" * 45)
     print("          TOY ROBOT SIMULATOR")
@@ -90,10 +92,34 @@ def main():
     print("Robot must be placed before movement.")
     print("\nType HELP for available commands.")
     print("Type EXIT to close the simulator.\n")
+    print("Enter commands below.")
+    print("Press Ctrl+Z followed by Enter to finish.\n")
+
+    while True:
+        try:
+            command = input("robot@simulator > ")
+
+            if not execute_command(simulator, command, verbose=True):
+                break
+
+        except EOFError:
+            break
+
+        except KeyboardInterrupt:
+            print("\n\nSimulator interrupted.")
+            break
+
+    print("\nSimulator terminated.")
+    print("=" * 45)
+
+
+def main():
+    """Run the toy robot simulator and return the exit code."""
+
+    simulator = Simulator(Robot(Table()))
 
     # File input
     if len(sys.argv) > 1:
-
         filename = sys.argv[1]
 
         try:
@@ -101,41 +127,23 @@ def main():
                 run_commands(simulator, file)
 
         except FileNotFoundError:
-            print(f"Error: File not found: {filename}")
+            print(f"Error: File not found: {filename}", file=sys.stderr)
+            return 1
 
         except OSError as error:
-            print(f"Error reading file: {error}")
+            print(f"Error reading file: {error}", file=sys.stderr)
+            return 1
 
-    # Standard input
+    # Interactive terminal
+    elif getattr(sys.stdin, "isatty", lambda: False)():
+        run_interactive(simulator)
+
+    # Redirected standard input
     else:
+        run_commands(simulator, sys.stdin)
 
-        interactive = getattr(sys.stdin, "isatty", lambda: False)()
-
-        if interactive:
-            print("Enter commands below.")
-            print("Press Ctrl+Z followed by Enter to finish.\n")
-
-            while True:
-                try:
-                    command = input("robot@simulator > ")
-
-                    if not execute_command(simulator, command):
-                        break
-
-                except EOFError:
-                    break
-
-                except KeyboardInterrupt:
-                    print("\n\nSimulator interrupted.")
-                    break
-
-        else:
-            # Supports redirected input and automated tests.
-            run_commands(simulator, sys.stdin)
-
-    print("\nSimulator terminated.")
-    print("=" * 45)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
