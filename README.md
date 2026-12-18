@@ -85,7 +85,8 @@ Run the application:
 python -m robot_simulator.cli
 ```
 
-Enter commands directly into the terminal.
+Enter commands directly into the terminal. In this mode the simulator gives
+feedback after every command, including the robot's position and direction.
 
 ### Available Commands
 
@@ -119,6 +120,17 @@ Run the simulator:
 python -m robot_simulator.cli examples/example_a.txt
 ```
 
+Output:
+
+```text
+0,1,NORTH
+```
+
+When commands come from a file or standard input, only the output of `REPORT`
+is printed. Commands that are ignored (for example before the robot is placed,
+or a move that would fall off the table) produce no output. Errors, such as a
+missing file, are written to standard error and the exit code is 1.
+
 ### Standard Input
 
 The simulator also supports redirected standard input:
@@ -145,6 +157,15 @@ Output:
 ```text
 3,3,NORTH
 ```
+
+### Example Files
+
+| File | Expected output |
+|---|---|
+| `examples/example_a.txt` | `0,1,NORTH` |
+| `examples/example_b.txt` | `0,0,WEST` |
+| `examples/example_c.txt` | `3,3,NORTH` |
+| `examples/example_d.txt` | `1,2,EAST` |
 
 ## Simulator Rules
 
@@ -187,7 +208,7 @@ start htmlcov/index.html
 
 ### Test Coverage
 
-The automated test suite contains 76 tests covering:
+The automated test suite contains 79 tests covering:
 
 - Robot placement and validation.
 - Movement in all four directions.
@@ -200,8 +221,9 @@ The automated test suite contains 76 tests covering:
 - Interactive CLI behaviour.
 - File and standard input handling.
 - CLI error handling.
+- The example files in `examples/`.
 
-**Current statement coverage: 100% (170 statements).**
+**Current statement coverage: 100% (178 statements).**
 
 ## Design
 
